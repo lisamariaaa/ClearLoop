@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f4f0" />
+    <title>Darüberhinaus · Wandel verstehen</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/overrides.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="Darüberhinaus Startseite">
+          <span class="brand-mark">D<span>·</span></span>
+          <span class="brand-name">darüberhinaus<span>CHANGE, IN CONTEXT</span></span>
+        </a>
+        <div class="workspace-switch"><span class="workspace-logo">N</span><span><b>NIVA STUDIO</b><small>Fashion · Demo workspace</small></span><span class="chevron">⌄</span></div>
+        <div class="nav-label" data-i18n="workspace">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <button class="nav-item active" data-view="feed"><span class="nav-icon">◫</span><span data-i18n="navFeed">Für dich</span><span class="nav-count" id="feed-count">0</span></button>
+          <button class="nav-item" data-view="approvals" id="approval-nav"><span class="nav-icon">◷</span><span data-i18n="navApprovals">Freigaben</span><span class="nav-count dark" id="approval-count">0</span></button>
+          <button class="nav-item" data-view="saved"><span class="nav-icon">♧</span><span data-i18n="navSaved">Merkliste</span></button>
+        </nav>
+        <div class="nav-label department-label" data-i18n="yourDepartment">DEIN BEREICH</div>
+        <button class="department-link" id="department-filter"><span class="dept-dot"></span><span id="department-name">Retail</span><span class="arrow">↗</span></button>
+        <div class="sidebar-bottom">
+          <div class="transparency-note"><span class="note-icon">✳</span><div><b data-i18n="principlesTitle">Veränderung braucht Kontext.</b><p data-i18n="principlesText">Teile Gründe, Auswirkungen und offene Fragen. Gemeinsam wird aus Information Orientierung.</p></div></div>
+          <a class="rules-link" href="#rules" id="rules-link"><span>◇</span><span data-i18n="rulesLink">Unsere Gesprächsregeln</span><span>↗</span></a>
+          <div class="sidebar-footer"><span class="online-dot"></span><span data-i18n="demoMode">Demo-Modus · Beispieldaten</span></div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumb"><span data-i18n="breadcrumb">Veränderungen</span><span class="crumb-sep">/</span><b id="breadcrumb-view">Für dich</b></div>
+          <div class="top-actions">
+            <label class="profile-select-wrap"><span class="sr-only" data-i18n="profile">Demo-Profil</span><span class="avatar" id="profile-avatar">L</span><select id="profile-select" aria-label="Demo-Profil wechseln"></select><span class="profile-chevron">⌄</span></label>
+            <button class="language-toggle" id="language-toggle" aria-label="Change language">EN</button>
+            <button class="icon-button" id="notification-button" aria-label="Benachrichtigungen"><span>♧</span><i id="notification-dot"></i></button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="greeting-row">
+            <div><div class="eyebrow" id="today-label">DONNERSTAG, 12. DEZEMBER 2026</div><h1 id="welcome-title">Guten Morgen, Lena<span class="greeting-spark">✳</span></h1><p class="lead" data-i18n="welcomeLead">Was sich verändert — und was es für dich bedeutet.</p></div>
+            <button class="primary-button" id="new-post-button"><span>＋</span><span data-i18n="newChange">Änderung teilen</span></button>
+          </section>
+
+          <section class="morning-card" id="morning-card">
+            <div class="morning-icon">☀</div><div class="morning-copy"><div class="morning-kicker"><span data-i18n="morningBrief">DEIN MORGEN-ÜBERBLICK</span><span class="live-pill"><i></i><span data-i18n="updatedToday">HEUTE AKTUALISIERT</span></span></div><h2 id="morning-title">Ein kleiner Überblick, bevor der Tag beginnt.</h2><p id="morning-description">Zwei Veränderungen sind neu. Eine betrifft direkt deinen Bereich.</p><div class="morning-actions"><button class="text-button" id="open-briefing"><span data-i18n="viewUpdates">Änderungen ansehen</span> <span>→</span></button><button class="quiet-button" id="digest-toggle" data-i18n="digestOn">Wochenüberblick aktiv</button></div></div>
+            <div class="morning-art" aria-hidden="true"><span class="art-ring ring-one"></span><span class="art-ring ring-two"></span><span class="art-sun">✳</span><span class="art-caption">N° 04 <i>·</i> THE WAY WE WORK</span></div>
+          </section>
+
+          <section class="urgent-banner hidden" id="urgent-banner"><div class="urgent-symbol">!</div><div><span class="urgent-label" data-i18n="urgentLabel">DRINGEND · BITTE HEUTE LESEN</span><h3 id="urgent-title"></h3><p id="urgent-copy"></p></div><button class="urgent-open" id="urgent-open" aria-label="Open urgent update">↗</button></section>
+
+          <section class="feed-layout">
+            <div class="feed-main">
+              <div class="feed-heading"><div><div class="eyebrow" data-i18n="curatedFor">KURATIERT FÜR DEINE ROLLE</div><h2 id="feed-heading-title">Wichtig für dich</h2></div><button class="filter-trigger" id="filter-toggle"><span>☷</span><span data-i18n="filters">Filter</span><span class="filter-count" id="filter-count">0</span></button></div>
+              <div class="filter-row" id="filter-row">
+                <button class="filter-chip selected" data-filter="all" data-i18n="filterAll">Alle Änderungen</button>
+                <button class="filter-chip" data-filter="urgent" data-i18n="filterUrgent">Dringend</button>
+                <button class="filter-chip" data-filter="co-create" data-i18n="filterCoCreate">Mitgestaltung</button>
+                <select class="category-select" id="category-select" aria-label="Kategorie filtern"><option value="all" data-i18n="allCategories">Alle Kategorien</option><option>Prozess</option><option>Zusammenarbeit</option><option>Produkt</option><option>People & Culture</option></select>
+              </div>
+              <div class="change-list" id="change-list" aria-live="polite"></div>
+              <div class="empty-state hidden" id="empty-state"><span>◌</span><h3 data-i18n="noChanges">Hier ist gerade alles ruhig.</h3><p data-i18n="noChangesText">Wenn es neue, relevante Veränderungen gibt, findest du sie hier.</p></div>
+            </div>
+            <aside class="right-rail">
+              <section class="rail-card pulse-card"><div class="rail-head"><span class="rail-icon pulse">↗</span><span class="eyebrow" data-i18n="pulse">STIMMUNGSBILD</span></div><h3 data-i18n="pulseTitle">Veränderung ist ein Gespräch.</h3><p data-i18n="pulseText">Ein Emoji reicht, um zu zeigen, was bei dir ankommt.</p><div class="pulse-reactions"><span>✨ <b id="pulse-sparkles">0</b></span><span>👀 <b id="pulse-eyes">0</b></span><span>🙋 <b id="pulse-questions">0</b></span></div></section>
+              <section class="rail-card co-create-card"><div class="rail-head"><span class="rail-icon co-create">✳</span><span class="eyebrow" data-i18n="openToShape">OFFEN ZUR MITGESTALTUNG</span></div><div id="co-create-list"></div><button class="text-button rail-link" id="show-co-create"><span data-i18n="seeAll">Alle ansehen</span> <span>→</span></button></section>
+              <section class="rail-card community-card"><div class="community-illustration"><span>✦</span><i></i><b></b></div><div class="eyebrow" data-i18n="community">GEMEINSAM KLARER</div><h3 data-i18n="communityTitle">Wissen wächst, wenn wir es teilen.</h3><p data-i18n="communityText">Eine Quelle, eine Erfahrung oder eine gute Frage kann den Unterschied machen.</p><button class="text-button" id="community-link"><span data-i18n="shareAChange">Eine Änderung teilen</span> <span>→</span></button></section>
+            </aside>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop hidden" id="modal-backdrop"><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Schließen">×</button><div id="modal-content"></div></section></div>
+    <template id="change-card-template"><article class="change-card"><div class="card-topline"><div class="tag-group"><span class="category-tag"></span><span class="urgency-tag"></span></div><button class="save-button" aria-label="Merken">♧</button></div><div class="card-content"><div class="card-eyebrow"></div><h3 class="card-title"></h3><p class="card-summary"></p><div class="card-impact"></div></div><div class="card-footer"><div class="card-meta"><span class="avatar-stack"></span><span class="comment-count"></span></div><div class="card-link"><span data-i18n="readChange">Änderung verstehen</span><span>→</span></div></div></article></template>
+  </body>
+</html>

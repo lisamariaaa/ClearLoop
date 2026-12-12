@@ -1,0 +1,14 @@
+{
+  "name": "darueberhinaus-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A role-aware change communication prototype for a fictional fashion company.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
