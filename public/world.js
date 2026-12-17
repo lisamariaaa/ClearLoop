@@ -128,6 +128,14 @@ function startWorld(THREE) {
 
   scatterTrees(THREE, mat, scene);
   const avatar = addWalkingAvatar(THREE, mat, scene);
+  window.addEventListener('village:avatar-style', event => {
+    const style = event.detail || {};
+    avatar.userData.body.material.color.set(style.clothes || '#b84d78');
+    avatar.userData.hair.material.color.set(style.hairColor || '#392621');
+    avatar.userData.hair.scale.set(style.hair === 'long' ? 1.08 : style.hair === 'curl' ? 1.15 : style.hair === 'short' ? 0.8 : 1, style.hair === 'long' ? 1.25 : style.hair === 'short' ? 0.72 : 1, 1);
+    avatar.userData.shoes.forEach(shoe => shoe.material.color.set(style.shoes || '#171812'));
+    avatar.userData.makeup.material.color.set(style.makeup || '#b84d78');
+  });
   const player = new THREE.Vector3(0, 0, 20);
   const goal = null;
   let activeGoal = null;
@@ -140,6 +148,7 @@ function startWorld(THREE) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clock = new THREE.Clock();
+  let lastPositionTick = -1;
 
   function updateMarkers(data) {
     worldData = data;
@@ -314,6 +323,11 @@ function startWorld(THREE) {
     markerGroups.forEach(group => { group.position.y = Math.sin(clock.elapsedTime * 2.4 + group.userData.floatOffset) * 0.16; group.rotation.y += delta * 0.55; });
     avatar.position.set(player.x, 0, player.z);
     avatar.rotation.y = heading;
+    const positionTick = Math.floor(performance.now() / 150);
+    if (positionTick !== lastPositionTick) {
+      lastPositionTick = positionTick;
+      window.dispatchEvent(new CustomEvent('village:position', { detail: { x: player.x, z: player.z } }));
+    }
     const offset = new THREE.Vector3(-Math.sin(heading) * 8.2, 5.2, Math.cos(heading) * 8.2);
     const desired = player.clone().add(offset);
     camera.position.lerp(desired, 1 - Math.pow(0.001, delta));
@@ -374,7 +388,13 @@ function startWorld(THREE) {
     body.position.y=0.85; body.castShadow=true; avatar.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.27,10,8),mat('#f2cdb9'));
     head.position.y=1.42; head.castShadow=true; avatar.add(head);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.285,10,8),mat('#392621'));
+    hair.scale.set(1,0.58,1); hair.position.y=1.55; hair.castShadow=true; avatar.add(hair);
+    const makeup = new THREE.Mesh(new THREE.SphereGeometry(0.052,8,6),mat('#b84d78'));
+    makeup.position.set(0.21,1.42,0.18); avatar.add(makeup);
+    const shoes = [-0.16,0.16].map(x => { const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.14,0.34),mat('#171812')); shoe.position.set(x,0.13,0.08); avatar.add(shoe); return shoe; });
     avatar.position.set(0,0,20); scene.add(avatar);
+    avatar.userData = { body, hair, shoes, makeup };
     return avatar;
   }
 }
