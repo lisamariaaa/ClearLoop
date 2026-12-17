@@ -114,6 +114,7 @@ body{background:var(--paper)}
 @media(max-width:580px){.world-stage{height:580px;min-height:580px}.world-caption{left:8px;top:8px}.world-hud-help{left:8px;bottom:101px;font-size:7px}.world-touch-controls{right:9px;bottom:8px;grid-template-columns:repeat(3,34px);grid-template-rows:34px 34px}.world-touch-controls button{font-size:16px}.clubhouse-view{width:96vw;max-height:90vh;padding:10px;box-shadow:5px 5px 0 #b14878}}
 
 /* Four clear destinations: briefing, village, contribution, personal area. */
+#new-post-button{display:none}
 .topbar{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;min-height:74px;padding:0 28px}
 .main-tabs{display:flex;align-items:center;justify-content:center;gap:4px}
 .main-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;padding:14px 13px;color:#44453c;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer}
