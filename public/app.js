@@ -22,9 +22,11 @@ Object.assign(COPY.de, { workspace:'ORIENTIERUNG', morningBrief:'DEIN WANDEL-UPD
 Object.assign(COPY.en, { workspace:'YOUR CHANGE MAP', morningBrief:'YOUR CHANGE BRIEF', viewUpdates:'Open village map', navMap:'Village map', navClubhouse:'Community house', mapKicker:'NIVA STUDIO · CHANGE MAP', mapTitle:'The village is changing.', mapIntro:'Choose a house to see what is changing there — and what it means for people.', mapHint:'Choose a department house or a change mission', bridgeLabel:'CROSSING INTO WHAT’S NEXT', mapCount:'visible changes', mapFootnote:'Each marker leads to the reasons, impact and next steps.', selectedHouse:'SELECTED AREA', houseContext:'Every journey starts with context: what applies today, what changes, and why?', stepContext:'Context', stepBridge:'Transition', stepImpact:'Impact', clubhouseKicker:'THE COMMUNITY HOUSE · SHAPE CHANGE TOGETHER', clubhouseTitle:'Your perspective belongs here.', clubhouseIntro:'The noticeboard gathers open questions and lets you link suggestions to the change they concern.', visitClubhouse:'Visit the noticeboard', clubhouseHint:'Questions & ideas', openBoard:'NOTICEBOARD · OPEN CHANGES', boardTitle:'Where is your input invited?', boardNote:'Choose a mission to read the details, ask a question or comment with a suggestion.', boardEmpty:'There are no open co-creation topics right now.', backToMap:'Back to the village map', mission:'CHANGE MISSION', openMission:'View mission', submitSuggestion:'Add a suggestion', noHouseChanges:'There are no visible changes in this area right now.', oldContext:'Starting point & reason', bridgeChange:'What leads across the bridge?', newPractice:'What this means day to day', missionCountOne:'mission', missionCountMany:'missions', yourHouse:'YOUR HOUSE', crossDepartment:'CROSS-DEPARTMENTAL' });
 Object.assign(COPY.de, { worldPrompt:'Geh selbst los — erkunde das Dorf', worldControls:'WASD BEWEGEN · PFEILE DREHEN · MAUS ZUM UMSEHEN', worldLoading:'Das Dorf wird aufgebaut …', worldPlace:'NIVA STUDIO · DEIN WANDEL-DISTRIKT', worldStart:'DORF-EINGANG', worldHelp:'W vorwärts · S zurück · A/D seitlich · ←/→ drehen · Maus ziehen', jumpToHouse:'Zu einem Haus gehen', oldContext:'Bisherige Arbeitsweise', previousPractice:'Bisherige Arbeitsweise (optional)', previousPlaceholder:'Was tun die Teams heute? Welche Abläufe oder Informationen gelten bisher?', bridgeToast:'Du hast die Brücke zum neuen Arbeitsalltag überquert.' });
 Object.assign(COPY.en, { worldPrompt:'Walk around and explore the village', worldControls:'WASD MOVE · ARROWS TURN · DRAG TO LOOK AROUND', worldLoading:'Building your village …', worldPlace:'NIVA STUDIO · YOUR CHANGE DISTRICT', worldStart:'VILLAGE ENTRANCE', worldHelp:'W forward · S back · A/D strafe · ←/→ turn · drag to look', jumpToHouse:'Go to a house', oldContext:'How it works today', previousPractice:'Current way of working (optional)', previousPlaceholder:'What do teams do today? Which process or information currently applies?', bridgeToast:'You crossed the bridge into the new way of working.' });
+Object.assign(COPY.de, { morningBrief:'DEIN MORGEN-GRUSS', navMap:'Village', mapTitle:'Das Dorf verändert sich.', mapIntro:'Lauf zu den Abteilungshäusern und entdecke, was sich dort verändert.', mapFootnote:'Geh zu einem Haus oder Auftrag, um mehr zu erfahren.', selectedHouse:'AUSGEWÄHLTES HAUS', houseContext:'Am Eingang erfährst du kurz, was in diesem Bereich gerade passiert.', newsHeading:'Dein Überblick für heute', openVillage:'Zum Village →', shareHeading:'Teile, was sich verändert.', shareIntro:'Gib betroffenen Teams Kontext, Gründe und Raum für Fragen.', shareStepOne:'Kontext geben', shareStepOneText:'Was gilt bisher, was ändert sich und warum?', shareStepTwo:'Betroffene nennen', shareStepTwoText:'Wähle die Bereiche, für die die Information wichtig ist.', shareStepThree:'Prüfen lassen', shareStepThreeText:'Eine verantwortliche Person prüft den Beitrag vor der Veröffentlichung.', profileHeading:'Mein Bereich', profileIntro:'Gestalte deine Figur und prüfe dein Rollenprofil.', hairStyle:'Haare', clothingStyle:'Kleidung', shoeStyle:'Schuhe', makeupStyle:'Make-up', workProfile:'Dein Arbeitsprofil', departmentProfile:'Abteilung', roleProfile:'Rolle', languageProfile:'Sprache', changeLanguage:'Sprache ändern', miniMap:'Karte', miniMapHint:'Du bist hier · Punkte zeigen die Abteilungshäuser', houseEnter:'Haus betreten', houseExit:'Zurück ins Dorf', houseEntrance:'AM EINGANG', houseInterior:'IM HAUS', houseNoChanges:'Hier gibt es gerade keine veröffentlichten Änderungen.', houseCurrent:'Stand des Bereichs', newsUrgent:'DRINGEND', newsOpen:'Mehr dazu im Village', shareBack:'Beitrag einreichen' });
+Object.assign(COPY.en, { morningBrief:'YOUR MORNING GREETING', navMap:'Village', mapTitle:'The village is changing.', mapIntro:'Walk to the department houses and discover what is changing there.', mapFootnote:'Visit a house or mission to learn more.', selectedHouse:'SELECTED HOUSE', houseContext:'At the entrance, get a short update about this team.', newsHeading:'Your brief for today', openVillage:'Open Village →', shareHeading:'Share what is changing.', shareIntro:'Give affected teams context, reasons and room for questions.', shareStepOne:'Add context', shareStepOneText:'What applies today, what is changing and why?', shareStepTwo:'Name affected teams', shareStepTwoText:'Choose who needs this information.', shareStepThree:'Get it reviewed', shareStepThreeText:'A responsible person reviews the post before publication.', profileHeading:'My area', profileIntro:'Style your avatar and check your role profile.', hairStyle:'Hair', clothingStyle:'Clothes', shoeStyle:'Shoes', makeupStyle:'Make-up', workProfile:'Your work profile', departmentProfile:'Department', roleProfile:'Role', languageProfile:'Language', changeLanguage:'Change language', miniMap:'Map', miniMapHint:'You are here · dots mark department houses', houseEnter:'Enter house', houseExit:'Back to Village', houseEntrance:'AT THE ENTRANCE', houseInterior:'INSIDE THE HOUSE', houseNoChanges:'There are no published changes here right now.', houseCurrent:'TEAM STATUS', newsUrgent:'URGENT', newsOpen:'See more in the Village', shareBack:'Submit a post' });
 
 const $ = selector => document.querySelector(selector);
-const state = { user: null, users: [], posts: [], pending: [], view: 'map', filter: 'all', category: 'all', saved: new Set(), selectedPost: null, selectedDepartment: null, language: 'de' };
+const state = { user: null, users: [], posts: [], pending: [], view: 'news', filter: 'all', category: 'all', saved: new Set(), selectedPost: null, selectedDepartment: null, selectedHouse: null, houseInterior: false, language: 'de' };
 let toastTimer;
 function t(key, vars = {}) { return Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), COPY[state.language]?.[key] || COPY.de[key] || key); }
 function esc(value = '') { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -69,7 +71,7 @@ function render() {
   const savedIds = new Set(JSON.parse(localStorage.getItem(`saved:${state.user.id}`) || '[]'));
   state.saved = savedIds;
   $('#welcome-title').innerHTML = `${state.language === 'de' ? 'Guten Morgen' : 'Good morning'}, ${esc(state.user.name.split(' ')[0])}<span class="greeting-spark">✳</span>`;
-  $('#breadcrumb-view').textContent = state.view === 'clubhouse' ? t('navClubhouse') : state.view === 'saved' ? t('navSaved') : state.view === 'approvals' ? t('navApprovals') : t('navMap');
+  $('#breadcrumb-view').textContent = ({ news:'News', map:t('navMap'), share:state.language === 'de' ? 'Teilen' : 'Share your news', profile:t('profileHeading'), clubhouse:t('navClubhouse'), saved:t('navSaved'), approvals:t('navApprovals') })[state.view] || 'News';
   $('#department-name').textContent = state.user.department;
   $('#today-label').textContent = new Intl.DateTimeFormat(state.language === 'de' ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).toLocaleUpperCase(state.language === 'de' ? 'de-DE' : 'en-GB');
   $('#approval-nav').classList.toggle('hidden', !['approver', 'admin'].includes(state.user.role));
@@ -85,10 +87,17 @@ function render() {
   $('#digest-toggle').textContent = digestOn ? t('digestOn') : t('digestOff');
   $('#digest-toggle').classList.toggle('paused', !digestOn);
   const rolePosts = currentPosts.filter(post => post.status === 'published');
+  const digestPosts = rolePosts.slice().sort((a,b) => (a.urgency === 'urgent' ? -1 : 0) - (b.urgency === 'urgent' ? -1 : 0)).slice(0, 3);
+  $('#news-digest-list').innerHTML = digestPosts.length ? digestPosts.map(post => `<button class="news-digest-item" data-news-post="${esc(post.id)}"><span class="digest-mark ${post.urgency === 'urgent' ? 'urgent' : ''}">${post.urgency === 'urgent' ? '!' : '✳'}</span><span class="digest-copy"><small>${esc(post.urgency === 'urgent' ? t('newsUrgent') : categoryLabel(post.category).toUpperCase())} · ${esc((post.departments || []).join(' / ') || t('allCompany'))}</small><b>${esc(titleFor(post))}</b><span>${esc(localeValue(post.summary) || localeValue(post.reason))}</span></span><span class="digest-arrow">↗</span></button>`).join('') : `<p class="empty-state">${esc(t('noChangesText'))}</p>`;
+  document.querySelectorAll('[data-news-post]').forEach(button => button.addEventListener('click', () => goToNewsPost(button.dataset.newsPost)));
   $('#feed-count').textContent = rolePosts.length;
   const approvals = $('#approval-nav'); approvals?.classList.toggle('active', state.view === 'approvals');
   document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === state.view));
-  $('#map-view').classList.remove('hidden');
+  document.querySelectorAll('.main-tabs [data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === state.view));
+  $('#news-view').classList.toggle('hidden', state.view !== 'news');
+  $('#map-view').classList.toggle('hidden', state.view !== 'map');
+  $('#share-view').classList.toggle('hidden', state.view !== 'share');
+  $('#profile-view').classList.toggle('hidden', state.view !== 'profile');
   $('#clubhouse-view').classList.toggle('hidden', state.view !== 'clubhouse');
   const eligible = state.view === 'saved' ? rolePosts.filter(post => savedIds.has(post.id)) : rolePosts;
   const matchesDepartment = (post, department) => post.audience === 'all' || (post.departments || []).includes(department);
@@ -111,6 +120,40 @@ function render() {
   $('#co-create-list').innerHTML = coCreate.length ? coCreate.map(post => `<article class="board-mission"><span class="board-category">${esc(categoryLabel(post.category).toUpperCase())} · ${esc(post.urgency === 'urgent' ? t('urgent') : t('coCreate').toUpperCase())}</span><h4>${esc(titleFor(post))}</h4><p>${esc(localeValue(post.summary) || localeValue(post.reason))}</p><small>${esc(post.departments?.length ? post.departments.join(' · ') : t('allCompany'))}</small><button class="board-suggest" data-post-id="${esc(post.id)}">${esc(t('submitSuggestion'))} <span>→</span></button></article>`).join('') : '';
   $('#board-empty').classList.toggle('hidden', coCreate.length > 0);
   document.querySelectorAll('.board-suggest').forEach(button => button.addEventListener('click', () => { openPost(button.dataset.postId); setTimeout(() => $('#comment-form input')?.focus(), 0); }));
+  $('#avatar-name').textContent = state.user.name.split(' ')[0];
+  $('#avatar-role').textContent = `${state.user.department} · ${roleLabel(state.user.role)}`;
+  $('#profile-department').textContent = state.user.department; $('#profile-role').textContent = roleLabel(state.user.role); $('#profile-language').textContent = state.language === 'de' ? 'Deutsch' : 'English';
+  const style = JSON.parse(localStorage.getItem(`avatar-style:${state.user.id}`) || '{}');
+  ['hair','clothes','shoes','makeup'].forEach(key => { const select = $(`#style-${key}`); if (style[key]) select.value = style[key]; });
+  applyAvatarStyle(); renderHousePanel();
+}
+function applyAvatarStyle() {
+  if (!state.user) return;
+  const style = Object.fromEntries(['hair','clothes','shoes','makeup'].map(key => [key, $(`#style-${key}`)?.value]));
+  $('#doll-hair').className = `doll-hair hair-${style.hair || 'bob'}`;
+  $('#doll-body').style.color = style.clothes || '#b84d78'; $('#doll-shoes').style.color = style.shoes || '#171812'; $('#doll-makeup').style.color = style.makeup || '#b84d78';
+  localStorage.setItem(`avatar-style:${state.user.id}`, JSON.stringify(style));
+  window.dispatchEvent(new CustomEvent('village:avatar-style', { detail: style }));
+}
+function goToNewsPost(id) {
+  const post = state.posts.find(item => item.id === id); if (!post) return;
+  const department = post.departments?.[0] || state.user.department;
+  state.selectedDepartment = department; state.selectedPost = post; state.view = 'map'; state.houseInterior = false; render();
+  window.dispatchEvent(new CustomEvent('village:navigate-house', { detail: department }));
+}
+function renderHousePanel() {
+  const panel = $('#house-panel'); if (!panel) return;
+  const dept = state.selectedHouse; const matches = state.posts.filter(post => post.status === 'published' && (post.audience === 'all' || post.departments?.includes(dept)));
+  panel.classList.toggle('hidden', !dept || state.view !== 'map');
+  if (!dept || state.view !== 'map') return;
+  const urgent = matches.find(post => post.urgency === 'urgent');
+  panel.innerHTML = state.houseInterior
+    ? `<div class="house-room-art"><span class="room-window">☼</span><span class="room-desk">▰</span><span class="room-board">${esc(t('houseInterior'))}<i>✳</i></span></div><div class="house-inner-content"><div class="eyebrow">${esc(t('houseInterior'))} · ${esc(dept.toUpperCase())}</div><h2>${esc(dept)}</h2><p>${esc(matches.length ? `${matches.length} ${matches.length === 1 ? t('missionCountOne') : t('missionCountMany')} · ${urgent ? `${t('urgent')}: ${titleFor(urgent)}` : t('houseCurrent')}` : t('houseNoChanges'))}</p><div class="house-updates">${matches.length ? matches.map(post => `<button class="house-update" data-house-post="${esc(post.id)}"><small>${esc(post.urgency === 'urgent' ? t('urgent') : categoryLabel(post.category))}</small><b>${esc(titleFor(post))}</b><span>${esc(localeValue(post.summary) || localeValue(post.reason))}</span><i>↗</i></button>`).join('') : `<p class="house-empty">${esc(t('houseNoChanges'))}</p>`}</div><button id="house-exit" class="text-button">← ${esc(t('houseExit'))}</button></div>`
+    : `<div class="eyebrow">${esc(t('houseEntrance'))} · ${esc(dept.toUpperCase())}</div><h2>${esc(dept)}</h2><p class="house-status">${esc(urgent ? `${t('urgent')}: ${titleFor(urgent)}` : matches.length ? `${matches.length} ${matches.length === 1 ? t('missionCountOne') : t('missionCountMany')} · ${t('houseCurrent')}` : t('houseNoChanges'))}</p><p>${esc(urgent ? localeValue(urgent.summary) : matches[0] ? localeValue(matches[0].summary) || localeValue(matches[0].reason) : t('houseContext'))}</p><button id="house-enter" class="primary-button">${esc(t('houseEnter'))} →</button><button id="house-close" class="house-close" aria-label="Schließen">×</button>`;
+  $('#house-enter')?.addEventListener('click', () => { state.houseInterior = true; renderHousePanel(); });
+  $('#house-exit')?.addEventListener('click', () => { state.houseInterior = false; renderHousePanel(); });
+  $('#house-close')?.addEventListener('click', () => { state.selectedHouse = null; renderHousePanel(); });
+  document.querySelectorAll('[data-house-post]').forEach(button => button.addEventListener('click', () => openPost(button.dataset.housePost)));
 }
 function renderMission(post) {
   const article = document.createElement('article');
@@ -185,8 +228,12 @@ function init() {
   $('#language-toggle').addEventListener('click', async () => { const language = state.language === 'de' ? 'en' : 'de'; try { await api('/api/preferences', { method: 'POST', body: JSON.stringify({ language }) }); await refresh(); } catch { notify(t('error')); } });
   $('#digest-toggle').addEventListener('click', async () => { const digest = !state.user.digest; try { await api('/api/preferences', { method: 'POST', body: JSON.stringify({ digest }) }); await refresh(); notify(t(digest ? 'digestEnabled' : 'digestPaused')); } catch { notify(t('error')); } });
   $('#new-post-button').addEventListener('click', showNewPost);
+  $('#share-page-button').addEventListener('click', showNewPost);
+  $('#profile-language-button').addEventListener('click', () => $('#language-toggle').click());
+  ['hair','clothes','shoes','makeup'].forEach(key => $(`#style-${key}`).addEventListener('change', applyAvatarStyle));
+  document.querySelectorAll('.main-tabs [data-view], .news-digest-heading [data-view]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view; state.selectedHouse = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   $('#approval-nav').addEventListener('click', () => { state.view = 'approvals'; render(); showApprovals(); });
-  document.querySelectorAll('.nav-item[data-view="map"], .nav-item[data-view="clubhouse"], .nav-item[data-view="saved"]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view; render(); }));
+  document.querySelectorAll('.nav-item[data-view="map"], .nav-item[data-view="clubhouse"], .nav-item[data-view="saved"]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view === 'map' ? 'map' : button.dataset.view; render(); }));
   $('#open-clubhouse').addEventListener('click', showClubhouse);
   $('#map-clubhouse').addEventListener('click', showClubhouse);
   $('#back-to-map').addEventListener('click', () => { state.view = 'map'; render(); });
@@ -196,15 +243,18 @@ function init() {
   $('#category-select').addEventListener('change', event => { state.category = event.target.value; render(); });
   $('#department-select').addEventListener('change', event => { state.selectedDepartment = event.target.value; render(); window.dispatchEvent(new CustomEvent('village:navigate-house', { detail: event.target.value })); });
   $('#department-filter').addEventListener('click', () => { state.category = 'all'; state.filter = 'all'; state.selectedDepartment = state.user.department; state.view = 'map'; render(); });
-  $('#open-briefing').addEventListener('click', () => { state.view = 'map'; render(); $('#village-map').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  $('#urgent-open').addEventListener('click', event => openPost(event.currentTarget.dataset.postId));
+  $('#open-briefing').addEventListener('click', () => { state.view = 'map'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#urgent-open').addEventListener('click', event => goToNewsPost(event.currentTarget.dataset.postId));
+  $('#minimap-toggle').addEventListener('click', () => { const map = $('#minimap'); const expanded = map.classList.toggle('hidden') === false; $('#minimap-toggle').setAttribute('aria-expanded', String(expanded)); $('#minimap-toggle b').textContent = expanded ? '−' : '＋'; });
+  window.addEventListener('village:position', event => { const { x, z } = event.detail; const dot = $('#minimap-player'); if (dot) { dot.setAttribute('cx', String(Math.max(8, Math.min(232, 120 + x * 4)))); dot.setAttribute('cy', String(Math.max(8, Math.min(152, 80 - z * 3)))); } });
   $('#notification-button').addEventListener('click', () => { const urgent = state.posts.find(post => post.urgency === 'urgent'); urgent ? openPost(urgent.id) : notify(t('emptyShort')); });
-  window.addEventListener('village:house', event => { if (!DEPARTMENTS.includes(event.detail)) return; state.selectedDepartment = event.detail; state.view = 'map'; render(); });
+  window.addEventListener('village:house', event => { if (!DEPARTMENTS.includes(event.detail)) return; state.selectedDepartment = event.detail; state.selectedHouse = event.detail; state.houseInterior = false; state.view = 'map'; render(); });
   window.addEventListener('village:mission', event => { if (state.posts.some(post => post.id === event.detail)) openPost(event.detail); });
   window.addEventListener('village:clubhouse', showClubhouse);
   window.addEventListener('village:bridge', () => notify(t('bridgeToast')));
   window.addEventListener('village:world-ready', () => $('#world-loading').classList.add('hidden'));
   window.addEventListener('village:world-error', event => { $('#world-loading').textContent = event.detail || '3D kann auf diesem Gerät nicht gestartet werden.'; $('#world-loading').classList.remove('hidden'); });
+  window.addEventListener('village:world-ready', () => { const style = JSON.parse(localStorage.getItem(`avatar-style:${state.user?.id}`) || '{}'); window.dispatchEvent(new CustomEvent('village:avatar-style', { detail: style })); });
   if (window.villageWorldReady) $('#world-loading').classList.add('hidden');
   if (window.villageWorldError) { $('#world-loading').textContent = window.villageWorldError; $('#world-loading').classList.remove('hidden'); }
   $('#modal-close').addEventListener('click', closeModal); $('#modal-backdrop').addEventListener('click', event => { if (event.target === $('#modal-backdrop')) closeModal(); });
