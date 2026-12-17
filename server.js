@@ -122,7 +122,7 @@ async function handleRequest(req, res) {
           urgency: ['normal', 'soon', 'urgent'].includes(data.urgency) ? data.urgency : 'normal',
           participation: ['none', 'feedback', 'co-create'].includes(data.participation) ? data.participation : 'feedback',
           audience, departments, source: text(data.source, 180), createdAt: new Date().toISOString(),
-          title: { de: titleDe, en: titleEn }, reason: { de: text(data.reasonDe), en: text(data.reasonEn) },
+          title: { de: titleDe, en: titleEn }, previous: { de: text(data.previousDe), en: text(data.previousEn) }, reason: { de: text(data.reasonDe), en: text(data.reasonEn) },
           rationale: { de: text(data.rationaleDe), en: text(data.rationaleEn) }, impact: { de: text(data.impactDe), en: text(data.impactEn) },
           summary: { de: text(data.summaryDe) || text(data.reasonDe, 180), en: text(data.summaryEn) || text(data.reasonEn, 180) },
           comments: [], reactions: {}, faq: [], meetingRequests: []
