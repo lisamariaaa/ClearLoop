@@ -1,6 +1,6 @@
 # Darüberhinaus
 
-Role-aware change communication for a fictional, women-led fashion company. This repository contains a no-dependency Node.js prototype with fictional demo profiles and data.
+Role-aware change communication for a fictional, women-led fashion company. The Node.js server has no package dependencies; the walkable 3D village loads the pinned Three.js 0.187.0 browser module from jsDelivr, so a connection to that CDN is needed when opening the app.
 
 ## Run locally
 
@@ -11,6 +11,8 @@ node server.js
 ```
 
 Open http://localhost:3000. Use the profile selector in the top-right to switch between employee, department approver and admin demo profiles. Data is stored in `data/runtime.json` and seeded on first start. Set `DATA_PATH` to choose another location.
+
+Explore the village with W/S to move forward or back, A/D to strafe, and the left/right arrow keys to turn. Drag on the 3D view to look around. Click a department house, mission marker or the community house to walk there. Touch controls and a department selector are available on smaller screens.
 
 Run the API flow and permission checks with:
 
