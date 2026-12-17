@@ -93,9 +93,9 @@ function render() {
   $('#feed-count').textContent = rolePosts.length;
   const approvals = $('#approval-nav'); approvals?.classList.toggle('active', state.view === 'approvals');
   document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === state.view));
-  document.querySelectorAll('.main-tabs [data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === state.view));
+  document.querySelectorAll('.main-tabs [data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === (state.view === 'saved' ? 'map' : state.view)));
   $('#news-view').classList.toggle('hidden', state.view !== 'news');
-  $('#map-view').classList.toggle('hidden', state.view !== 'map');
+  $('#map-view').classList.toggle('hidden', !['map','saved'].includes(state.view));
   $('#share-view').classList.toggle('hidden', state.view !== 'share');
   $('#profile-view').classList.toggle('hidden', state.view !== 'profile');
   $('#clubhouse-view').classList.toggle('hidden', state.view !== 'clubhouse');
@@ -131,7 +131,7 @@ function applyAvatarStyle() {
   if (!state.user) return;
   const style = Object.fromEntries(['hair','clothes','shoes','makeup'].map(key => [key, $(`#style-${key}`)?.value]));
   $('#doll-hair').className = `doll-hair hair-${style.hair || 'bob'}`;
-  $('#doll-body').style.color = style.clothes || '#b84d78'; $('#doll-shoes').style.color = style.shoes || '#171812'; $('#doll-makeup').style.color = style.makeup || '#b84d78';
+  $('#doll-body').style.backgroundColor = style.clothes || '#b84d78'; $('#doll-shoes').style.color = style.shoes || '#171812'; $('#doll-makeup').style.color = style.makeup || '#b84d78';
   localStorage.setItem(`avatar-style:${state.user.id}`, JSON.stringify(style));
   window.dispatchEvent(new CustomEvent('village:avatar-style', { detail: style }));
 }
@@ -232,7 +232,7 @@ function init() {
   $('#profile-language-button').addEventListener('click', () => $('#language-toggle').click());
   ['hair','clothes','shoes','makeup'].forEach(key => $(`#style-${key}`).addEventListener('change', applyAvatarStyle));
   document.querySelectorAll('.main-tabs [data-view], .news-digest-heading [data-view]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view; state.selectedHouse = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
-  $('#approval-nav').addEventListener('click', () => { state.view = 'approvals'; render(); showApprovals(); });
+  $('#approval-nav').addEventListener('click', showApprovals);
   document.querySelectorAll('.nav-item[data-view="map"], .nav-item[data-view="clubhouse"], .nav-item[data-view="saved"]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view === 'map' ? 'map' : button.dataset.view; render(); }));
   $('#open-clubhouse').addEventListener('click', showClubhouse);
   $('#map-clubhouse').addEventListener('click', showClubhouse);
