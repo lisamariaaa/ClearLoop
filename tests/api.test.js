@@ -37,12 +37,13 @@ test('employee submission moves through the responsible reviewer to the role fee
   const submission = await request('/api/posts', 'ada', 'POST', {
     titleDe: 'Abstimmung zum Prototyp', titleEn: 'Prototype alignment', category: 'Produkt', urgency: 'soon',
     participation: 'co-create', audience: 'departments', departments: ['Design & Produkt', 'Retail'],
-    source: 'Fiktives Produktmeeting', reasonDe: 'Die Abteilung erfährt Änderungen spät.', rationaleDe: 'Ein früher Abgleich reduziert unnötige Schleifen.',
+    source: 'Fiktives Produktmeeting', previousDe: 'Entwürfe werden bisher spät mit dem Einkauf abgeglichen.', reasonDe: 'Die Abteilung erfährt Änderungen spät.', rationaleDe: 'Ein früher Abgleich reduziert unnötige Schleifen.',
     impactDe: 'Design und Retail prüfen Entwürfe gemeinsam.', summaryDe: 'Früherer Austausch zwischen Design und Retail.'
   });
   assert.equal(submission.status, 201);
   const postId = submission.data.post.id;
   assert.equal(submission.data.post.status, 'pending');
+  assert.equal(submission.data.post.previous.de, 'Entwürfe werden bisher spät mit dem Einkauf abgeglichen.');
   const wrongReviewer = await request('/api/posts/' + postId + '/approve', 'nora', 'POST', { decision: 'approve' });
   assert.equal(wrongReviewer.status, 403);
   const reviewerState = await request('/api/state', 'jules');
