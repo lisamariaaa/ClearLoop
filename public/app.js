@@ -25,6 +25,8 @@ Object.assign(COPY.en, { worldPrompt:'Walk around and explore the village', worl
 Object.assign(COPY.de, { morningBrief:'DEIN MORGEN-GRUSS', navMap:'Village', mapTitle:'Das Dorf verändert sich.', mapIntro:'Lauf zu den Abteilungshäusern und entdecke, was sich dort verändert.', mapFootnote:'Geh zu einem Haus oder Auftrag, um mehr zu erfahren.', selectedHouse:'AUSGEWÄHLTES HAUS', houseContext:'Am Eingang erfährst du kurz, was in diesem Bereich gerade passiert.', newsHeading:'Dein Überblick für heute', openVillage:'Zum Village →', shareHeading:'Teile, was sich verändert.', shareIntro:'Gib betroffenen Teams Kontext, Gründe und Raum für Fragen.', shareStepOne:'Kontext geben', shareStepOneText:'Was gilt bisher, was ändert sich und warum?', shareStepTwo:'Betroffene nennen', shareStepTwoText:'Wähle die Bereiche, für die die Information wichtig ist.', shareStepThree:'Prüfen lassen', shareStepThreeText:'Eine verantwortliche Person prüft den Beitrag vor der Veröffentlichung.', profileHeading:'Mein Bereich', profileIntro:'Gestalte deine Figur und prüfe dein Rollenprofil.', hairStyle:'Haare', clothingStyle:'Kleidung', shoeStyle:'Schuhe', makeupStyle:'Make-up', workProfile:'Dein Arbeitsprofil', departmentProfile:'Abteilung', roleProfile:'Rolle', languageProfile:'Sprache', changeLanguage:'Sprache ändern', miniMap:'Karte', miniMapHint:'Du bist hier · Punkte zeigen die Abteilungshäuser', houseEnter:'Haus betreten', houseExit:'Zurück ins Dorf', houseEntrance:'AM EINGANG', houseInterior:'IM HAUS', houseNoChanges:'Hier gibt es gerade keine veröffentlichten Änderungen.', houseCurrent:'Stand des Bereichs', newsUrgent:'DRINGEND', newsOpen:'Mehr dazu im Village', shareBack:'Beitrag einreichen' });
 Object.assign(COPY.en, { morningBrief:'YOUR MORNING GREETING', navMap:'Village', mapTitle:'The village is changing.', mapIntro:'Walk to the department houses and discover what is changing there.', mapFootnote:'Visit a house or mission to learn more.', selectedHouse:'SELECTED HOUSE', houseContext:'At the entrance, get a short update about this team.', newsHeading:'Your brief for today', openVillage:'Open Village →', shareHeading:'Share what is changing.', shareIntro:'Give affected teams context, reasons and room for questions.', shareStepOne:'Add context', shareStepOneText:'What applies today, what is changing and why?', shareStepTwo:'Name affected teams', shareStepTwoText:'Choose who needs this information.', shareStepThree:'Get it reviewed', shareStepThreeText:'A responsible person reviews the post before publication.', profileHeading:'My area', profileIntro:'Style your avatar and check your role profile.', hairStyle:'Hair', clothingStyle:'Clothes', shoeStyle:'Shoes', makeupStyle:'Make-up', workProfile:'Your work profile', departmentProfile:'Department', roleProfile:'Role', languageProfile:'Language', changeLanguage:'Change language', miniMap:'Map', miniMapHint:'You are here · dots mark department houses', houseEnter:'Enter house', houseExit:'Back to Village', houseEntrance:'AT THE ENTRANCE', houseInterior:'INSIDE THE HOUSE', houseNoChanges:'There are no published changes here right now.', houseCurrent:'TEAM STATUS', newsUrgent:'URGENT', newsOpen:'See more in the Village', shareBack:'Submit a post' });
 
+Object.assign(COPY.de, { interiorBoard:'Änderungen ansehen', interiorExit:'Haus verlassen', closeBoard:'Brett schließen' });
+Object.assign(COPY.en, { interiorBoard:'View changes', interiorExit:'Leave house', closeBoard:'Close board' });
 const $ = selector => document.querySelector(selector);
 const state = { user: null, users: [], posts: [], pending: [], view: 'news', filter: 'all', category: 'all', saved: new Set(), selectedPost: null, selectedDepartment: null, selectedHouse: null, houseInterior: false, language: 'de' };
 let toastTimer;
@@ -66,6 +68,7 @@ function populateProfiles() {
 }
 function render() {
   if (!state.user) return;
+  if ($('#interior-board')) { $('#interior-board span').textContent = t('interiorBoard'); $('#interior-exit span').textContent = t('interiorExit'); }
   state.selectedDepartment ||= state.user.department;
   populateProfiles();
   const savedIds = new Set(JSON.parse(localStorage.getItem(`saved:${state.user.id}`) || '[]'));
@@ -93,7 +96,7 @@ function render() {
   $('#feed-count').textContent = rolePosts.length;
   const approvals = $('#approval-nav'); approvals?.classList.toggle('active', state.view === 'approvals');
   document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === state.view));
-  document.querySelectorAll('.main-tabs [data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === (state.view === 'saved' ? 'map' : state.view)));
+  document.querySelectorAll('.primary-nav [data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === (state.view === 'saved' ? 'map' : state.view)));
   $('#news-view').classList.toggle('hidden', state.view !== 'news');
   $('#map-view').classList.toggle('hidden', !['map','saved'].includes(state.view));
   $('#share-view').classList.toggle('hidden', state.view !== 'share');
@@ -144,15 +147,17 @@ function goToNewsPost(id) {
 function renderHousePanel() {
   const panel = $('#house-panel'); if (!panel) return;
   const dept = state.selectedHouse; const matches = state.posts.filter(post => post.status === 'published' && (post.audience === 'all' || post.departments?.includes(dept)));
-  panel.classList.toggle('hidden', !dept || state.view !== 'map');
-  if (!dept || state.view !== 'map') return;
+  const showPanel = Boolean(dept && state.view === 'map' && (!state.houseInterior || state.houseBoard));
+  panel.classList.toggle('hidden', !showPanel);
+  if (!showPanel) return;
   const urgent = matches.find(post => post.urgency === 'urgent');
   panel.innerHTML = state.houseInterior
     ? `<div class="house-room-art"><span class="room-window">☼</span><span class="room-desk">▰</span><span class="room-board">${esc(t('houseInterior'))}<i>✳</i></span></div><div class="house-inner-content"><div class="eyebrow">${esc(t('houseInterior'))} · ${esc(dept.toUpperCase())}</div><h2>${esc(dept)}</h2><p>${esc(matches.length ? `${matches.length} ${matches.length === 1 ? t('missionCountOne') : t('missionCountMany')} · ${urgent ? `${t('urgent')}: ${titleFor(urgent)}` : t('houseCurrent')}` : t('houseNoChanges'))}</p><div class="house-updates">${matches.length ? matches.map(post => `<button class="house-update" data-house-post="${esc(post.id)}"><small>${esc(post.urgency === 'urgent' ? t('urgent') : categoryLabel(post.category))}</small><b>${esc(titleFor(post))}</b><span>${esc(localeValue(post.summary) || localeValue(post.reason))}</span><i>↗</i></button>`).join('') : `<p class="house-empty">${esc(t('houseNoChanges'))}</p>`}</div><button id="house-exit" class="text-button">← ${esc(t('houseExit'))}</button></div>`
     : `<div class="eyebrow">${esc(t('houseEntrance'))} · ${esc(dept.toUpperCase())}</div><h2>${esc(dept)}</h2><p class="house-status">${esc(urgent ? `${t('urgent')}: ${titleFor(urgent)}` : matches.length ? `${matches.length} ${matches.length === 1 ? t('missionCountOne') : t('missionCountMany')} · ${t('houseCurrent')}` : t('houseNoChanges'))}</p><p>${esc(urgent ? localeValue(urgent.summary) : matches[0] ? localeValue(matches[0].summary) || localeValue(matches[0].reason) : t('houseContext'))}</p><button id="house-enter" class="primary-button">${esc(t('houseEnter'))} →</button><button id="house-close" class="house-close" aria-label="Schließen">×</button>`;
-  $('#house-enter')?.addEventListener('click', () => { state.houseInterior = true; renderHousePanel(); });
-  $('#house-exit')?.addEventListener('click', () => { state.houseInterior = false; renderHousePanel(); });
-  $('#house-close')?.addEventListener('click', () => { state.selectedHouse = null; renderHousePanel(); });
+  $('#house-enter')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('village:enter-house', { detail: dept })));
+  if ($('#house-exit')) $('#house-exit').textContent = '× ' + t('closeBoard');
+  $('#house-exit')?.addEventListener('click', () => { state.houseBoard = false; renderHousePanel(); });
+  $('#house-close')?.addEventListener('click', () => { state.selectedHouse = null; state.houseBoard = false; renderHousePanel(); });
   document.querySelectorAll('[data-house-post]').forEach(button => button.addEventListener('click', () => openPost(button.dataset.housePost)));
 }
 function renderMission(post) {
@@ -215,13 +220,23 @@ function showApprovals() {
   openModal(`<div class="eyebrow">${esc(t('navApprovals').toUpperCase())}</div><h2 id="modal-title">${esc(t('approvalTitle'))}</h2><div class="approval-list">${entries}</div>`);
   document.querySelectorAll('[data-approval-id]').forEach(button => button.addEventListener('click', () => openPost(button.dataset.approvalId)));
 }
-function showRules() { openModal(`<div class="eyebrow">DARÜBERHINAUS · COMMUNITY</div><h2 id="modal-title">${esc(t('rulesTitle'))}</h2><p class="modal-lead">${esc(t('rulesIntro'))}</p><ul class="rules-list">${['rule1','rule2','rule3','rule4','rule5','rule6'].map((key,index) => `<li><b>0${index+1}</b> &nbsp; ${esc(t(key))}</li>`).join('')}</ul>`); }
+function showRules() { openModal(`<div class="eyebrow">VILLAGE OF CLARITY · COMMUNITY</div><h2 id="modal-title">${esc(t('rulesTitle'))}</h2><p class="modal-lead">${esc(t('rulesIntro'))}</p><ul class="rules-list">${['rule1','rule2','rule3','rule4','rule5','rule6'].map((key,index) => `<li><b>0${index+1}</b> &nbsp; ${esc(t(key))}</li>`).join('')}</ul>`); }
 function showClubhouse() { state.view = 'clubhouse'; render(); $('#close-clubhouse').focus(); }
 async function refresh() {
   try { const data = await api('/api/state'); state.user = data.user; state.users = data.users; state.posts = data.posts; state.pending = data.pending; state.language = state.user.language || 'de'; applyLanguage(); }
   catch (error) { console.error(error); notify(t('error')); }
 }
 function init() {
+  $('#village-map').append($('#house-panel'));
+  $('#house-panel').setAttribute('aria-modal', 'false');
+  const interiorTools = document.createElement('div');
+  interiorTools.id = 'interior-tools';
+  interiorTools.className = 'interior-tools hidden';
+  interiorTools.innerHTML = '<button id="interior-board">▤ <span>Änderungen ansehen</span></button><button id="interior-exit">← <span>Haus verlassen</span></button>';
+  $('#village-map').append(interiorTools);
+  $('#interior-board').addEventListener('click', () => { state.houseBoard = !state.houseBoard; renderHousePanel(); });
+  $('#interior-exit').addEventListener('click', () => window.dispatchEvent(new Event('village:exit-house')));
+  $('.brand').addEventListener('click', event => { event.preventDefault(); if (state.houseInterior) window.dispatchEvent(new Event('village:exit-house')); state.view = 'news'; state.selectedHouse = null; render(); });
   const savedUser = localStorage.getItem('demo-user') || 'lena';
   api('/api/users').then(data => { state.users = data.users; const selected = state.users.some(user => user.id === savedUser) ? savedUser : 'lena'; state.user = state.users.find(user => user.id === selected); return refresh(); }).catch(() => notify(t('error')));
   $('#profile-select').addEventListener('change', async event => { localStorage.setItem('demo-user', event.target.value); state.user = state.users.find(user => user.id === event.target.value); state.selectedDepartment = state.user.department; await refresh(); });
@@ -231,7 +246,7 @@ function init() {
   $('#share-page-button').addEventListener('click', showNewPost);
   $('#profile-language-button').addEventListener('click', () => $('#language-toggle').click());
   ['hair','clothes','shoes','makeup'].forEach(key => $(`#style-${key}`).addEventListener('change', applyAvatarStyle));
-  document.querySelectorAll('.main-tabs [data-view], .news-digest-heading [data-view]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view; state.selectedHouse = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  document.querySelectorAll('.primary-nav [data-view], .news-digest-heading [data-view]').forEach(button => button.addEventListener('click', () => { if (state.houseInterior) window.dispatchEvent(new Event('village:exit-house')); state.view = button.dataset.view; state.selectedHouse = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   $('#approval-nav').addEventListener('click', showApprovals);
   document.querySelectorAll('.nav-item[data-view="map"], .nav-item[data-view="clubhouse"], .nav-item[data-view="saved"]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view === 'map' ? 'map' : button.dataset.view; render(); }));
   $('#open-clubhouse').addEventListener('click', showClubhouse);
@@ -249,6 +264,10 @@ function init() {
   window.addEventListener('village:position', event => { const { x, z } = event.detail; const dot = $('#minimap-player'); if (dot) { dot.setAttribute('cx', String(Math.max(8, Math.min(232, 120 + x * 4)))); dot.setAttribute('cy', String(Math.max(8, Math.min(152, 80 - z * 3)))); } });
   $('#notification-button').addEventListener('click', () => { const urgent = state.posts.find(post => post.urgency === 'urgent'); urgent ? openPost(urgent.id) : notify(t('emptyShort')); });
   window.addEventListener('village:house', event => { if (!DEPARTMENTS.includes(event.detail)) return; state.selectedDepartment = event.detail; state.selectedHouse = event.detail; state.houseInterior = false; state.view = 'map'; render(); });
+  window.addEventListener('village:house-entered', event => { state.selectedHouse = event.detail; state.houseInterior = true; state.houseBoard = false; renderHousePanel(); $('#interior-tools').classList.remove('hidden'); $('#world-canvas').focus({ preventScroll: true }); });
+  window.addEventListener('village:house-board', () => { if (state.houseInterior) { state.houseBoard = true; renderHousePanel(); } });
+  window.addEventListener('village:house-exited', () => { state.houseInterior = false; state.houseBoard = false; $('#interior-tools').classList.add('hidden'); renderHousePanel(); });
+  window.addEventListener('village:leave-entrance', () => { if (!state.houseInterior && state.selectedHouse) { state.selectedHouse = null; renderHousePanel(); } });
   window.addEventListener('village:mission', event => { if (state.posts.some(post => post.id === event.detail)) openPost(event.detail); });
   window.addEventListener('village:clubhouse', showClubhouse);
   window.addEventListener('village:bridge', () => notify(t('bridgeToast')));
