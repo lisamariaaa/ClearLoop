@@ -192,7 +192,7 @@ async function handleRequest(req, res) {
 const server = http.createServer(handleRequest);
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  server.listen(port, '0.0.0.0', () => console.log(`Darüberhinaus listening on ${port}`));
+  server.listen(port, '0.0.0.0', () => console.log(`Village of Clarity listening on ${port}`));
 }
 
 export { server, readStore, saveStore, canSee, handleRequest };
