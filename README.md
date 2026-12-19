@@ -1,4 +1,4 @@
-# Darüberhinaus
+# Village of Clarity
 
 Role-aware change communication for a fictional, women-led fashion company. The Node.js server has no package dependencies; the walkable 3D village loads the pinned Three.js 0.187.0 browser module from jsDelivr, so a connection to that CDN is needed when opening the app.
 
@@ -12,7 +12,7 @@ node server.js
 
 Open http://localhost:3000. Use the profile selector in the top-right to switch between employee, department approver and admin demo profiles. Data is stored in `data/runtime.json` and seeded on first start. Set `DATA_PATH` to choose another location.
 
-Explore the village with W/S to move forward or back, A/D to strafe, and the left/right arrow keys to turn. Drag on the 3D view to look around. Click a department house, mission marker or the community house to walk there. Touch controls and a department selector are available on smaller screens.
+Explore the village with W/S to move forward or back, A/D to strafe, and the left/right arrow keys to turn. Drag on the 3D view to look around. Click a department house to walk to its noticeboard. Use the door or E to enter, and the interior controls to read changes or leave. Touch controls and a department selector are also available.
 
 Run the API flow and permission checks with:
 
