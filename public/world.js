@@ -199,12 +199,17 @@ function startWorld(THREE) {
   }
   roomBox(5.2, 0.15, 6.4, 0, -0.1, 0, '#d3b48e');
   roomBox(5.2, 0.06, 3.8, 0, 0, -0.3, '#e8e4b7');
+  for (let z = -3; z < 3.2; z += 0.55) roomBox(5.0, 0.012, 0.022, 0, -0.015, z, '#b69b80');
   roomBox(0.15, 3.4, 6.4, -2.55, 1.65, 0, '#f2d5e0');
   roomBox(0.15, 3.4, 6.4, 2.55, 1.65, 0, '#e5e9ba');
   roomBox(5.2, 3.4, 0.15, 0, 1.65, -3.2, '#f2d5e0');
   roomBox(1.65, 3.4, 0.15, -1.78, 1.65, 3.2, '#f2d5e0');
   roomBox(1.65, 3.4, 0.15, 1.78, 1.65, 3.2, '#f2d5e0');
   roomBox(5.2, 0.15, 6.4, 0, 3.4, 0, '#fff3de');
+  roomBox(0.13, 0.18, 6.2, -2.43, 0.1, 0, '#b84d78');
+  roomBox(0.13, 0.18, 6.2, 2.43, 0.1, 0, '#b84d78');
+  roomBox(5.0, 0.18, 0.13, 0, 0.1, -3.08, '#b84d78');
+  for (const z of [-2, 0, 2]) roomBox(4.5, 0.06, 0.19, 0, 3.29, z, '#f4dfb4');
   roomBox(2.9, 0.9, 0.65, 0, 0.45, -2.65, '#b84d78');
   roomBox(3.2, 0.12, 0.8, 0, 0.95, -2.65, '#171812');
   const roomBoard = roomBox(3.3, 1.55, 0.12, 0, 2.12, -3.08, '#171812');
@@ -216,6 +221,8 @@ function startWorld(THREE) {
   }
   roomBox(0.55, 0.65, 1.4, 2.04, 0.33, -0.5, '#b84d78');
   roomBox(0.7, 0.1, 1.55, 2.04, 0.7, -0.5, '#171812');
+  roomBox(0.45, 0.55, 0.5, 2.14, 1.02, -0.95, '#87a67c');
+  roomBox(0.4, 0.12, 0.6, 2.04, 0.82, -0.15, '#e8f36b');
 
   function startMove(kind) { held.add(kind); canvas.focus({ preventScroll: true }); }
   function stopMove(kind) { held.delete(kind); }
@@ -336,9 +343,11 @@ function startWorld(THREE) {
     activeGoal = null; held.clear(); velocity.set(0,0,0);
     inside = { name, position: new THREE.Vector3(0,0,2.4) };
     heading = 0;
-    const title = worldData.language === 'en' ? name : name;
+    const language = worldData.language || 'de';
+    const posts = (worldData.posts || []).filter(p => p.audience === 'all' || (p.departments || []).includes(name));
+    const lead = posts.find(p => p.urgency === 'urgent') || posts[0];
     boardFace.material.map?.dispose();
-    boardFace.material.map = boardTexture(title, (worldData.posts || []).filter(p => p.audience === 'all' || (p.departments || []).includes(name)).length, worldData.language || 'de');
+    boardFace.material.map = boardTexture(lead?.title?.[language] || lead?.title?.de || lead?.title?.en || name, posts.length, language, lead?.summary?.[language] || lead?.summary?.de || lead?.summary?.en || '');
     boardFace.material.needsUpdate = true;
     window.dispatchEvent(new CustomEvent('village:house-entered', { detail: name }));
   }
