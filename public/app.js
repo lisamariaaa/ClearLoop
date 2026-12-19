@@ -142,7 +142,11 @@ function goToNewsPost(id) {
   const post = state.posts.find(item => item.id === id); if (!post) return;
   const department = post.departments?.[0] || state.user.department;
   state.selectedDepartment = department; state.selectedPost = post; state.view = 'map'; state.houseInterior = false; render();
+  focusVillage();
   window.dispatchEvent(new CustomEvent('village:navigate-house', { detail: department }));
+}
+function focusVillage() {
+  requestAnimationFrame(() => $('#village-map').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 function renderHousePanel() {
   const panel = $('#house-panel'); if (!panel) return;
@@ -246,7 +250,7 @@ function init() {
   $('#share-page-button').addEventListener('click', showNewPost);
   $('#profile-language-button').addEventListener('click', () => $('#language-toggle').click());
   ['hair','clothes','shoes','makeup'].forEach(key => $(`#style-${key}`).addEventListener('change', applyAvatarStyle));
-  document.querySelectorAll('.primary-nav [data-view], .news-digest-heading [data-view]').forEach(button => button.addEventListener('click', () => { if (state.houseInterior) window.dispatchEvent(new Event('village:exit-house')); state.view = button.dataset.view; state.selectedHouse = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  document.querySelectorAll('.primary-nav [data-view], .news-digest-heading [data-view]').forEach(button => button.addEventListener('click', () => { if (state.houseInterior) window.dispatchEvent(new Event('village:exit-house')); state.view = button.dataset.view; state.selectedHouse = null; render(); if (state.view === 'map') focusVillage(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   $('#approval-nav').addEventListener('click', showApprovals);
   document.querySelectorAll('.nav-item[data-view="map"], .nav-item[data-view="clubhouse"], .nav-item[data-view="saved"]').forEach(button => button.addEventListener('click', () => { state.view = button.dataset.view === 'map' ? 'map' : button.dataset.view; render(); }));
   $('#open-clubhouse').addEventListener('click', showClubhouse);
