@@ -79,7 +79,6 @@ function startWorld(THREE) {
 
   const buildings = [];
   const interactives = [];
-  const markerGroups = [];
   bridge.traverse(object => { if (object.isMesh) interactives.push(object); });
   const locations = [
     { name: 'Design & Produkt', x: -13, z: 8, color: '#b84d78', roof: '#e8f36b', short: 'DESIGN' },
@@ -108,7 +107,7 @@ function startWorld(THREE) {
   }
 
   const club = buildHouse({ name: 'Vereinshaus', color: '#b84d78', roof: '#e8f36b', short: 'VEREINSHAUS' }, THREE, mat, makeLabel);
-  club.position.set(8, 0, -4.4);
+  club.position.set(8, 0, -11);
   club.scale.set(1.05, 1.08, 1.05);
   club.userData = { kind: 'clubhouse' };
   club.traverse(object => { if (object.isMesh && object.userData.interactive) { object.userData.kind = 'clubhouse'; interactives.push(object); } });
@@ -152,29 +151,19 @@ function startWorld(THREE) {
 
   function updateMarkers(data) {
     worldData = data;
-    for (const group of markerGroups) scene.remove(group);
-    for (let i = interactives.length - 1; i >= 0; i--) if (interactives[i].userData.kind === 'mission') interactives.splice(i, 1);
-    markerGroups.length = 0;
     for (const building of buildings) {
       const loc = building.userData.location;
-      const relevant = (data.posts || []).filter(post => post.audience === 'all' || (post.departments || []).includes(loc.name)).slice(0, 3);
-      relevant.forEach((post, index) => {
-        const color = post.urgency === 'urgent' ? '#b84d78' : post.participation === 'co-create' ? '#e8f36b' : '#fffef5';
-        const pin = new THREE.Group();
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.8, 6), mat('#171812'));
-        stem.position.y = 3.45; pin.add(stem);
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), mat(color));
-        gem.position.y = 4; gem.castShadow = true; gem.userData = { kind: 'mission', postId: post.id, department: loc.name };
-        pin.add(gem); interactives.push(gem);
-        const tag = makeLabel(index === 0 ? '✳' : '↗', THREE, '#11120d', color);
-        tag.position.y = 4.9; tag.scale.set(0.72, 0.62, 1); tag.userData = { kind: 'mission', postId: post.id, department: loc.name };
-        pin.add(tag); interactives.push(tag);
-        pin.position.set(loc.x + 1.4 + (index * 0.55), 0, loc.z - 1.1);
-        pin.userData.floatOffset = Math.random() * Math.PI * 2;
-        scene.add(pin); markerGroups.push(pin);
-      });
-      building.userData.label.material.map?.dispose?.();
-      building.userData.label.material.map = createLabelTexture(building.userData.location.short, data.selectedDepartment === building.userData.department ? '#11120d' : '#fffef5', data.selectedDepartment === building.userData.department ? '#e8f36b' : '#171812');
+      const relevant = (data.posts || []).filter(post => post.audience === 'all' || (post.departments || []).includes(loc.name));
+      const lead = relevant.find(post => post.urgency === 'urgent') || relevant[0];
+      const language = data.language || 'de';
+      const board = building.getObjectByName('notice-board');
+      if (board) {
+        board.material.map?.dispose();
+        board.material.map = boardTexture(lead ? (lead.title?.[language] || lead.title?.de || lead.title?.en || '') : (language === 'de' ? 'Keine neuen Änderungen' : 'No new changes'), relevant.length, language, lead?.summary?.[language] || lead?.summary?.de || lead?.summary?.en || '');
+        board.material.needsUpdate = true;
+      }
+      building.userData.label.material.map?.dispose();
+      building.userData.label.material.map = createLabelTexture(loc.short, data.selectedDepartment === loc.name ? '#171812' : '#fffef5', data.selectedDepartment === loc.name ? '#e8f36b' : '#171812');
       building.userData.label.material.color.set('#ffffff');
       building.userData.label.material.needsUpdate = true;
     }
@@ -192,148 +181,270 @@ function startWorld(THREE) {
   const observer = new ResizeObserver(resize); observer.observe(stage); resize();
   window.addEventListener('resize', resize);
 
+  // The exterior and interior share the same canvas and movement controls.
+  let inside = null;
+  let nearby = null;
+  let walking = 0;
+  let velocity = new THREE.Vector3();
+  const obstacles = locations.map(loc => ({ name: loc.name, x: loc.x, z: loc.z, hx: 2.25, hz: 2.05 }));
+  obstacles.push({ name: 'Vereinshaus', x: 8, z: -11, hx: 2.4, hz: 2.2 });
+  const room = new THREE.Scene();
+  room.background = new THREE.Color('#f5dce7');
+  room.add(new THREE.HemisphereLight('#fff8e9', '#b5a287', 2.3));
+  const roomLight = new THREE.DirectionalLight('#fff2d6', 2.4);
+  roomLight.position.set(1, 5, 2); room.add(roomLight);
+  function roomBox(w, h, d, x, y, z, color) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+    mesh.position.set(x, y, z); mesh.receiveShadow = true; room.add(mesh); return mesh;
+  }
+  roomBox(5.2, 0.15, 6.4, 0, -0.1, 0, '#d3b48e');
+  roomBox(5.2, 0.06, 3.8, 0, 0, -0.3, '#e8e4b7');
+  roomBox(0.15, 3.4, 6.4, -2.55, 1.65, 0, '#f2d5e0');
+  roomBox(0.15, 3.4, 6.4, 2.55, 1.65, 0, '#e5e9ba');
+  roomBox(5.2, 3.4, 0.15, 0, 1.65, -3.2, '#f2d5e0');
+  roomBox(1.65, 3.4, 0.15, -1.78, 1.65, 3.2, '#f2d5e0');
+  roomBox(1.65, 3.4, 0.15, 1.78, 1.65, 3.2, '#f2d5e0');
+  roomBox(5.2, 0.15, 6.4, 0, 3.4, 0, '#fff3de');
+  roomBox(2.9, 0.9, 0.65, 0, 0.45, -2.65, '#b84d78');
+  roomBox(3.2, 0.12, 0.8, 0, 0.95, -2.65, '#171812');
+  const roomBoard = roomBox(3.3, 1.55, 0.12, 0, 2.12, -3.08, '#171812');
+  const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(3.06, 1.31), new THREE.MeshBasicMaterial({ map: boardTexture('Village of Clarity', 0, 'de') }));
+  boardFace.position.set(0, 2.12, -2.999); room.add(boardFace);
+  for (const z of [-1.7, 0.5]) {
+    roomBox(0.1, 1.25, 1.35, -2.43, 2.1, z, '#fff5e3');
+    roomBox(0.11, 1.03, 1.12, -2.36, 2.1, z, '#83bab4');
+  }
+  roomBox(0.55, 0.65, 1.4, 2.04, 0.33, -0.5, '#b84d78');
+  roomBox(0.7, 0.1, 1.55, 2.04, 0.7, -0.5, '#171812');
+
   function startMove(kind) { held.add(kind); canvas.focus({ preventScroll: true }); }
   function stopMove(kind) { held.delete(kind); }
   document.querySelectorAll('[data-move]').forEach(button => {
     const kind = button.dataset.move;
-    button.addEventListener('pointerdown', event => { event.preventDefault(); startMove(kind); });
+    button.addEventListener('pointerdown', event => { event.preventDefault(); button.setPointerCapture?.(event.pointerId); startMove(kind); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(name => button.addEventListener(name, () => stopMove(kind)));
   });
+  const keys = { w: 'forward', ArrowUp: 'forward', s: 'back', ArrowDown: 'back', a: 'left', d: 'right', ArrowLeft: 'turnLeft', ArrowRight: 'turnRight' };
+  function worldActive() {
+    return stage.getBoundingClientRect().width > 0 && document.querySelector('#modal-backdrop').classList.contains('hidden') && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+  }
   window.addEventListener('keydown', event => {
-    const keys = { w: 'forward', ArrowUp: 'forward', s: 'back', ArrowDown: 'back', a: 'left', ArrowLeft: 'turnLeft', d: 'right', ArrowRight: 'turnRight' };
-    const key = keys[event.key] || keys[event.key.toLowerCase?.()];
-    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-    if (key && !typing) { held.add(key); event.preventDefault(); }
-    if (!typing && event.key.toLowerCase() === 'e' && activeGoal === null) interactNearPlayer();
+    if (!worldActive()) return;
+    const key = keys[event.key] || keys[event.key.toLowerCase()];
+    if (key) { held.add(key); event.preventDefault(); }
+    if (event.key.toLowerCase() === 'e' && !event.repeat) interactNearPlayer();
+    if (event.key === 'Escape' && inside) exitHouse();
   });
-  window.addEventListener('keyup', event => {
-    const keys = { w: 'forward', ArrowUp: 'forward', s: 'back', ArrowDown: 'back', a: 'left', ArrowLeft: 'turnLeft', d: 'right', ArrowRight: 'turnRight' };
-    const key = keys[event.key] || keys[event.key.toLowerCase?.()]; if (key) held.delete(key);
-  });
-
+  window.addEventListener('keyup', event => { const key = keys[event.key] || keys[event.key.toLowerCase()]; if (key) held.delete(key); });
+  window.addEventListener('blur', () => { held.clear(); velocity.set(0,0,0); });
   canvas.addEventListener('pointerdown', event => {
     dragging = true; moved = false; dragStart = { x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture?.(event.pointerId);
+    canvas.focus({ preventScroll: true }); canvas.setPointerCapture?.(event.pointerId);
   });
   canvas.addEventListener('pointermove', event => {
     if (!dragging || !dragStart) return;
-    const dx = event.clientX - dragStart.x;
-    const dy = event.clientY - dragStart.y;
-    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-    heading -= dx * 0.004;
+    const dx = event.clientX - dragStart.x, dy = event.clientY - dragStart.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+    heading += dx * 0.004;
     dragStart = { x: event.clientX, y: event.clientY };
   });
-  canvas.addEventListener('pointerup', event => {
-    dragging = false;
-    if (!moved) pick(event);
-    dragStart = null;
-  });
+  canvas.addEventListener('pointerup', event => { dragging = false; if (!moved) pick(event); dragStart = null; });
   canvas.addEventListener('pointercancel', () => { dragging = false; dragStart = null; });
-  document.querySelector('#map-clubhouse').addEventListener('click', () => moveTo({ x: 8, z: -1.5 }, { kind: 'clubhouse' }));
+  document.querySelector('#map-clubhouse').addEventListener('click', () => { if (inside) exitHouse(); moveTo({ x: 8, z: -7.8 }, { kind: 'clubhouse' }); });
   window.addEventListener('village:navigate-house', event => {
+    if (inside) exitHouse();
     const loc = locations.find(item => item.name === event.detail);
     if (loc) moveTo({ x: loc.x, z: loc.z + 3.2 }, { kind: 'house', department: loc.name });
   });
+  window.addEventListener('village:enter-house', event => enterHouse(event.detail));
+  window.addEventListener('village:exit-house', exitHouse);
 
   function pick(event) {
     const rect = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    if (inside) {
+      if (raycaster.intersectObject(boardFace).length) window.dispatchEvent(new Event('village:house-board'));
+      return;
+    }
     const target = raycaster.intersectObjects(interactives, false).find(hit => hit.object.userData.kind);
     if (!target) return;
-    const { kind, department, postId } = target.object.userData;
-    const worldPosition = target.object.getWorldPosition(new THREE.Vector3());
-    if (kind === 'mission') {
-      const building = buildings.find(item => item.userData.department === department) || buildings.find(item => item.userData.location.name === worldData.selectedDepartment);
-      const loc = building?.userData.location;
-      moveTo(loc ? { x: loc.x, z: loc.z + 3 } : { x: worldPosition.x, z: worldPosition.z + 2 }, { kind, postId, department: loc?.name });
-    } else if (kind === 'house') {
+    const { kind, department } = target.object.userData;
+    if (kind === 'house') {
       const loc = locations.find(item => item.name === department);
-      moveTo({ x: loc.x, z: loc.z + 3.2 }, { kind, department });
-    } else if (kind === 'clubhouse') {
-      moveTo({ x: 8, z: -1.4 }, { kind });
-    } else if (kind === 'bridge') {
-      moveTo({ x: 0, z: -10 }, { kind });
-    }
+      if (loc) moveTo({ x: loc.x, z: loc.z + 3.2 }, { kind, department });
+    } else if (kind === 'clubhouse') moveTo({ x: 8, z: -7.8 }, { kind });
+    else if (kind === 'bridge') moveTo({ x: 0, z: -9 }, { kind });
   }
 
+  function walkable(x, z) {
+    if (x < -26 || x > 26 || z < -27 || z > 26) return false;
+    if (z > -7.25 && z < 0.8 && Math.abs(x) > 1.95) return false;
+    return !obstacles.some(box => Math.abs(x - box.x) < box.hx && Math.abs(z - box.z) < box.hz);
+  }
+  function clearLine(a, b) {
+    const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      if (!walkable(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return false;
+    }
+    return true;
+  }
+  function routeTo(destination) {
+    if (clearLine(player, destination)) return [destination];
+    // Search a half-unit grid, then remove unnecessary corners.
+    const unit = 0.5;
+    const gridKey = (x,z) => x + ',' + z;
+    const sx = Math.round(player.x / unit), sz = Math.round(player.z / unit);
+    const start = { x: sx, z: sz, cost: 0, parent: null };
+    const open = [start], visited = new Map([[gridKey(sx,sz), start]]);
+    let end = null;
+    while (open.length && visited.size < 18000) {
+      open.sort((a,b) => a.cost + Math.hypot(a.x * unit - destination.x, a.z * unit - destination.z) - b.cost - Math.hypot(b.x * unit - destination.x, b.z * unit - destination.z));
+      const node = open.shift();
+      const pos = { x: node.x * unit, z: node.z * unit };
+      if (clearLine(pos, destination)) { end = node; break; }
+      for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+        const x = node.x + dx, z = node.z + dz, key = gridKey(x,z);
+        const next = { x: x * unit, z: z * unit };
+        if (visited.has(key) || !clearLine(pos, next)) continue;
+        const child = { x, z, cost: node.cost + Math.hypot(dx,dz) * unit, parent: node };
+        visited.set(key, child); open.push(child);
+      }
+    }
+    if (!end) return [];
+    const points = [destination];
+    for (let node = end; node; node = node.parent) points.unshift({ x: node.x * unit, z: node.z * unit });
+    const smooth = [];
+    let from = player, i = 0;
+    while (i < points.length) {
+      let furthest = i;
+      for (let j = i + 1; j < points.length && clearLine(from, points[j]); j++) furthest = j;
+      smooth.push(points[furthest]); from = points[furthest]; i = furthest + 1;
+    }
+    return smooth;
+  }
   function moveTo(point, interaction) {
-    const destination = new THREE.Vector3(point.x, 0, point.z);
-    const crossesRiver = player.z > 0 && destination.z < 0 || player.z < -7 && destination.z > -7;
-    const points = crossesRiver
-      ? [new THREE.Vector3(0, 0, 1.1), new THREE.Vector3(0, 0, -8.1), destination]
-      : [destination];
-    activeGoal = { points, index: 0, interaction };
+    held.clear(); velocity.set(0,0,0);
+    const points = routeTo(point);
+    activeGoal = points.length ? { points, index: 0, interaction } : null;
+  }
+  function enterHouse(name) {
+    if (!locations.some(loc => loc.name === name)) return;
+    const loc = locations.find(item => item.name === name);
+    if (!inside && Math.hypot(player.x - loc.x, player.z - (loc.z + 2.8)) > 2) return;
+    activeGoal = null; held.clear(); velocity.set(0,0,0);
+    inside = { name, position: new THREE.Vector3(0,0,2.4) };
+    heading = 0;
+    const title = worldData.language === 'en' ? name : name;
+    boardFace.material.map?.dispose();
+    boardFace.material.map = boardTexture(title, (worldData.posts || []).filter(p => p.audience === 'all' || (p.departments || []).includes(name)).length, worldData.language || 'de');
+    boardFace.material.needsUpdate = true;
+    window.dispatchEvent(new CustomEvent('village:house-entered', { detail: name }));
+  }
+  function exitHouse() {
+    if (!inside) return;
+    const name = inside.name;
+    inside = null; held.clear(); velocity.set(0,0,0); activeGoal = null;
+    heading = 0; nearby = name;
+    window.dispatchEvent(new Event('village:house-exited'));
   }
   function interactNearPlayer() {
-    const closeHouse = buildings.find(item => {
-      const p = item.position; return Math.hypot(p.x - player.x, p.z - player.z) < 4.2;
-    });
-    if (closeHouse) { const dept = closeHouse.userData.department; window.dispatchEvent(new CustomEvent('village:house', { detail: dept })); return; }
-    if (Math.hypot(8 - player.x, -4.4 - player.z) < 5) { window.dispatchEvent(new Event('village:clubhouse')); return; }
-    if (Math.abs(player.z + 3.2) < 5 && Math.abs(player.x) < 3.4) window.dispatchEvent(new Event('village:bridge'));
+    if (inside) { window.dispatchEvent(new Event('village:house-board')); return; }
+    const loc = locations.find(item => Math.hypot(item.x - player.x, item.z + 2.9 - player.z) < 1.8);
+    if (loc) { enterHouse(loc.name); return; }
+    if (Math.hypot(8 - player.x, -8.1 - player.z) < 2) window.dispatchEvent(new Event('village:clubhouse'));
   }
-
   function completeInteraction(interaction) {
     activeGoal = null;
     if (!interaction) return;
     if (interaction.kind === 'house') {
+      nearby = interaction.department;
       placeLabel.textContent = interaction.department.toLocaleUpperCase();
       window.dispatchEvent(new CustomEvent('village:house', { detail: interaction.department }));
-    } else if (interaction.kind === 'mission') {
-      if (interaction.department) window.dispatchEvent(new CustomEvent('village:house', { detail: interaction.department }));
-      window.dispatchEvent(new CustomEvent('village:mission', { detail: interaction.postId }));
-    } else if (interaction.kind === 'clubhouse') {
-      placeLabel.textContent = 'VEREINSHAUS';
-      window.dispatchEvent(new Event('village:clubhouse'));
-    } else if (interaction.kind === 'bridge') {
-      placeLabel.textContent = 'DIE NEUE ARBEITSWELT';
-      window.dispatchEvent(new Event('village:bridge'));
-    }
+    } else if (interaction.kind === 'clubhouse') window.dispatchEvent(new Event('village:clubhouse'));
   }
-
   function animate() {
     requestAnimationFrame(animate);
     const delta = Math.min(clock.getDelta(), 0.05);
+    if (!stage.getBoundingClientRect().width) { held.clear(); velocity.set(0,0,0); return; }
+    if (held.has('turnLeft')) heading -= delta * 1.7;
+    if (held.has('turnRight')) heading += delta * 1.7;
     const forward = new THREE.Vector3(Math.sin(heading), 0, -Math.cos(heading));
     const side = new THREE.Vector3(Math.cos(heading), 0, Math.sin(heading));
-    if (held.has('turnLeft')) heading += delta * 1.8;
-    if (held.has('turnRight')) heading -= delta * 1.8;
-    let move = new THREE.Vector3();
-    if (held.has('forward')) move.add(forward);
-    if (held.has('back')) move.sub(forward);
-    if (held.has('left')) move.sub(side);
-    if (held.has('right')) move.add(side);
-    if (activeGoal) {
-      const difference = activeGoal.points[activeGoal.index].clone().sub(player); difference.y = 0;
-      if (difference.length() < 0.45) {
-        activeGoal.index += 1;
+    const input = new THREE.Vector3();
+    if (held.has('forward')) input.add(forward);
+    if (held.has('back')) input.sub(forward);
+    if (held.has('left')) input.sub(side);
+    if (held.has('right')) input.add(side);
+    if (input.lengthSq() && activeGoal) activeGoal = null;
+    if (activeGoal && !inside) {
+      const target = activeGoal.points[activeGoal.index];
+      const difference = new THREE.Vector3(target.x - player.x, 0, target.z - player.z);
+      if (difference.length() < 0.32) {
+        activeGoal.index++;
         if (activeGoal.index >= activeGoal.points.length) completeInteraction(activeGoal.interaction);
+      } else {
+        input.copy(difference.normalize());
+        heading = Math.atan2(input.x, -input.z);
       }
-      else { difference.normalize(); move.add(difference.multiplyScalar(1.6)); heading = Math.atan2(move.x, -move.z); }
     }
-    if (move.lengthSq()) {
-      move.normalize().multiplyScalar(delta * 6.4);
-      const next = player.clone().add(move);
-      next.x = THREE.MathUtils.clamp(next.x, -27, 27); next.z = THREE.MathUtils.clamp(next.z, -28, 27);
-      const enteringWater = (player.z > 0 && next.z <= 0 || player.z < -7 && next.z >= -7);
-      if (enteringWater && Math.abs(next.x) > 3.05) next.z = player.z;
-      player.copy(next);
+    if (input.lengthSq()) input.normalize().multiplyScalar(4.5);
+    velocity.lerp(input, 1 - Math.exp(-delta * 12));
+    if (velocity.lengthSq() < 0.002) velocity.set(0,0,0);
+    const pos = inside ? inside.position : player;
+    const nextX = pos.x + velocity.x * delta, nextZ = pos.z + velocity.z * delta;
+    if (inside) {
+      let x = THREE.MathUtils.clamp(nextX, -2.15, 2.15);
+      let z = THREE.MathUtils.clamp(nextZ, -2.75, 2.9);
+      if (Math.abs(x) < 1.65 && z < -2.13) z = Math.max(pos.z, -2.13);
+      if (x > 1.5 && z > -1.35 && z < 0.35) x = Math.min(pos.x, 1.5);
+      if (Math.abs(x) > 0.8 && z > 2.7) z = 2.7;
+      pos.x = x; pos.z = z;
+      if (pos.z > 2.78 && Math.abs(pos.x) < 0.8) exitHouse();
+    } else {
+      const door = locations.find(loc => Math.abs(nextX - loc.x) < 0.65 && nextZ < loc.z + 2.18 && nextZ > loc.z + 1.7 && pos.z >= loc.z + 2.18);
+      if (door && !activeGoal) { enterHouse(door.name); }
+      else {
+        if (walkable(nextX, pos.z)) pos.x = nextX;
+        if (walkable(pos.x, nextZ)) pos.z = nextZ;
+        const close = locations.find(loc => Math.abs(pos.x - loc.x) < 2.3 && Math.abs(pos.z - (loc.z + 3)) < 1.15)?.name || null;
+        if (close !== nearby) {
+          nearby = close;
+          if (close && !activeGoal) window.dispatchEvent(new CustomEvent('village:house', { detail: close }));
+          else if (!close) window.dispatchEvent(new Event('village:leave-entrance'));
+        }
+      }
     }
-    markerGroups.forEach(group => { group.position.y = Math.sin(clock.elapsedTime * 2.4 + group.userData.floatOffset) * 0.16; group.rotation.y += delta * 0.55; });
-    avatar.position.set(player.x, 0, player.z);
-    avatar.rotation.y = heading;
+    if (inside) {
+      camera.position.set(inside.position.x, 1.58, inside.position.z);
+      camera.lookAt(camera.position.x + Math.sin(heading), 1.58, camera.position.z - Math.cos(heading));
+      renderer.render(room, camera);
+    } else {
+      avatar.position.set(player.x, 0, player.z);
+      avatar.rotation.y = -heading;
+      walking += velocity.length() * delta * 3;
+      avatar.position.y = velocity.lengthSq() > 0.05 ? Math.abs(Math.sin(walking * 2)) * 0.035 : 0;
+      const desired = player.clone().add(new THREE.Vector3(-Math.sin(heading) * 6.1, 4.1, Math.cos(heading) * 6.1));
+      const focus = player.clone().add(new THREE.Vector3(0, 1.3, 0));
+      // Pull the camera forward when a building blocks the view.
+      const ray = new THREE.Ray(focus, desired.clone().sub(focus).normalize());
+      let distance = focus.distanceTo(desired);
+      for (const box of obstacles) {
+        const bounds = new THREE.Box3(new THREE.Vector3(box.x-box.hx,0,box.z-box.hz), new THREE.Vector3(box.x+box.hx,4.7,box.z+box.hz));
+        const hit = ray.intersectBox(bounds, new THREE.Vector3());
+        if (hit) distance = Math.min(distance, Math.max(0.8, focus.distanceTo(hit) - 0.3));
+      }
+      desired.copy(focus).addScaledVector(ray.direction, distance);
+      camera.position.lerp(desired, 1 - Math.exp(-delta * 9));
+      camera.lookAt(focus);
+      renderer.render(scene, camera);
+    }
     const positionTick = Math.floor(performance.now() / 150);
     if (positionTick !== lastPositionTick) {
       lastPositionTick = positionTick;
       window.dispatchEvent(new CustomEvent('village:position', { detail: { x: player.x, z: player.z } }));
     }
-    const offset = new THREE.Vector3(-Math.sin(heading) * 8.2, 5.2, Math.cos(heading) * 8.2);
-    const desired = player.clone().add(offset);
-    camera.position.lerp(desired, 1 - Math.pow(0.001, delta));
-    const look = player.clone().add(new THREE.Vector3(Math.sin(heading) * 1.1, 1.4, -Math.cos(heading) * 1.1));
-    camera.lookAt(look);
-    renderer.render(scene, camera);
   }
   animate();
   window.dispatchEvent(new Event('village:world-ready'));
@@ -347,13 +458,52 @@ function startWorld(THREE) {
     roof.rotation.y = Math.PI / 4; roof.position.y = 3.65; roof.castShadow = true; roof.userData.interactive = true; group.add(roof);
     const door = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.55, 0.12), mat('#352920'));
     door.position.set(0, 0.84, 1.86); door.userData.interactive = true; group.add(door);
-    for (const x of [-1.25, 1.25]) {
+    for (const x of [-1.25]) {
       const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.76, 0.12), mat('#a8d1c7'));
       windowMesh.position.set(x, 1.65, 1.86); windowMesh.userData.interactive = true; group.add(windowMesh);
     }
+    const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.18, 0.14), mat('#171812'));
+    boardFrame.position.set(1.32, 1.65, 1.88); boardFrame.castShadow = true; group.add(boardFrame);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.04), new THREE.MeshBasicMaterial({ map: boardTexture(item.name, 0, 'de') }));
+    board.name = 'notice-board'; board.position.set(1.32, 1.65, 1.96);
+    board.userData.interactive = true; group.add(board);
+    const mailbox = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.4, 0.4), mat('#b84d78'));
+    mailbox.position.set(-1.3, 0.95, 2.03); mailbox.castShadow = true; group.add(mailbox);
     const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.17, 0.7), mat('#f4e9c6'));
     step.position.set(0, 0.15, 2.15); group.add(step);
     return group;
+  }
+
+  function boardTexture(title, count, language, summary = '') {
+    const surface = document.createElement('canvas'); surface.width = 512; surface.height = 384;
+    const ctx = surface.getContext('2d');
+    ctx.fillStyle = '#fff8e4'; ctx.fillRect(0,0,512,384);
+    ctx.fillStyle = '#b84d78'; ctx.fillRect(0,0,512,56);
+    ctx.fillStyle = '#171812'; ctx.font = 'bold 25px Arial'; ctx.fillText(language === 'de' ? 'SCHWARZES BRETT' : 'NOTICE BOARD', 22, 38);
+    ctx.font = 'bold 36px Arial';
+    const words = String(title || '').split(' '); let line = '', y = 110;
+    for (const word of words) {
+      const next = line ? line + ' ' + word : word;
+      if (ctx.measureText(next).width > 460 && line) { ctx.fillText(line, 22, y); y += 43; line = word; }
+      else line = next;
+      if (y > 245) break;
+    }
+    if (y <= 245) ctx.fillText(line, 22, y);
+    ctx.font = '22px Arial'; ctx.fillStyle = '#403c32';
+    const short = String(summary).slice(0, 100);
+    if (short && y < 200) {
+      let row = '', rowY = y + 36;
+      for (const word of short.split(' ')) {
+        const next = row ? row + ' ' + word : word;
+        if (ctx.measureText(next).width > 460 && row) { ctx.fillText(row, 22, rowY); row = word; rowY += 27; }
+        else row = next;
+        if (rowY > 305) break;
+      }
+      if (rowY <= 305) ctx.fillText(row, 22, rowY);
+    }
+    ctx.fillStyle = '#575348'; ctx.font = 'bold 23px Arial';
+    ctx.fillText(count + (language === 'de' ? ' Änderungen' : ' updates'), 22, 350);
+    const texture = new THREE.CanvasTexture(surface); texture.colorSpace = THREE.SRGBColorSpace; return texture;
   }
 
   function makeLabel(text, THREE, background, foreground) {
