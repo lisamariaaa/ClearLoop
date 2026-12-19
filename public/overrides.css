@@ -222,3 +222,21 @@ body{background:var(--paper)}
   .sidebar .brand{margin-bottom:12px}
   .world-caption{font-size:8px}
 }
+/* Keep the 3D scene free of the decorative layer used by the old map. */
+.world-stage:before{display:none!important}
+#map-view:not(.hidden){display:flex;flex-direction:column}
+#map-view .map-heading{order:0}
+#map-view .village-layout{order:1}
+#map-view .urgent-banner{order:2;margin:16px 0}
+#map-view .clubhouse-callout{order:3}
+#village-map{scroll-margin-top:72px}
+.mobile-brand{display:none}
+@media(max-width:850px){
+  .mobile-brand{display:block;color:#171812;font-size:13px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+  .topbar{gap:7px}
+}
+@media(max-width:400px){
+  .mobile-brand{font-size:10px}
+  .top-actions{gap:4px}
+  .profile-select-wrap{max-width:96px}
+}
